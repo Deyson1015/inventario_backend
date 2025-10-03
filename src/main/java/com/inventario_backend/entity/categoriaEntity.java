@@ -1,6 +1,6 @@
 package com.inventario_backend.entity;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,9 +26,21 @@ public class categoriaEntity {
     @Column(name = "descripcion", length = 255)
     private String descripcion;
 
-    @Column(name = "fecha_creacion", nullable = false)
-    private Date fechaCreacion;
+    @Column(name = "fecha_creacion", nullable = false, updatable = false)
+    private LocalDateTime fechaCreacion;
 
     @Column(name = "fecha_modificacion", nullable = false)
-    private Date fechaModificacion;
+    private LocalDateTime fechaModificacion;
+
+    @PrePersist
+    void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        this.fechaCreacion = now;
+        this.fechaModificacion = now;
+    }
+
+    @PreUpdate
+    void preUpdate() {
+        this.fechaModificacion = LocalDateTime.now();
+    }
 }

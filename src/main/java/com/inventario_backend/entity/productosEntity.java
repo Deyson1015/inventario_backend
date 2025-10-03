@@ -1,7 +1,7 @@
 package com.inventario_backend.entity;
 
-import java.util.List;
-import java.util.Date;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,8 +27,8 @@ public class productosEntity {
     @Column(name = "descripcion", length = 255)
     private String descripcion;
 
-    @Column(name = "precio", nullable = false)
-    private Double precio;
+    @Column(name = "precio", nullable = false, precision = 19, scale = 2)
+    private BigDecimal precio;
 
     @Column(name = "stock", nullable = false)
     private Integer stock;
@@ -42,13 +42,25 @@ public class productosEntity {
     @Column(name = "imagen_url" , length = 255, nullable = true)
     private String imagenUrl;
 
-    @Column(name = "id_categoria", nullable = false)
-    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<categoriaEntity> categoria;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_categoria", nullable = false)
+    private categoriaEntity categoria;
 
-    @Column(name = "fecha_creacion", nullable = false)
-    private Date fechaCreacion;
+    @Column(name = "fecha_creacion", nullable = false, updatable = false)
+    private LocalDateTime fechaCreacion;
 
     @Column(name = "fecha_modificacion", nullable = false)
-    private Date fechaModificacion;
+    private LocalDateTime fechaModificacion;
+
+    @PrePersist
+    void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        this.fechaCreacion = now;
+        this.fechaModificacion = now;
+    }
+
+    @PreUpdate
+    void preUpdate() {
+        this.fechaModificacion = LocalDateTime.now();
+    }
 }
